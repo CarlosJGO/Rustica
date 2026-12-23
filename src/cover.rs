@@ -43,12 +43,25 @@ fn decode(cached: &Path, song: &Path) -> Option<Pixels> {
         let _ = fs::write(cached, &bytes);
         Some(bytes)
     })?;
-    Image::load_from_data(&bytes, None).ok()?.to_rgb8()
+    opaque(&bytes)
+}
+
+fn opaque(bytes: &[u8]) -> Option<Pixels> {
+    let image = Image::load_from_data(bytes, None).ok()?;
+    if let Some(pixels) = image.to_rgb8() {
+        return Some(pixels);
+    }
+    let source = image.to_rgba8_premultiplied()?;
+    let mut target = Pixels::new(source.width(), source.height());
+    for (to, from) in target.make_mut_slice().iter_mut().zip(source.as_slice()) {
+        *to = Rgb8Pixel::new(from.r, from.g, from.b);
+    }
+    Some(target)
 }
 
 pub fn wallpaper(path: &Path, limit: u32) -> Option<Pixels> {
     let bytes = fs::read(path).ok()?;
-    let pixels = Image::load_from_data(&bytes, None).ok()?.to_rgb8()?;
+    let pixels = opaque(&bytes)?;
     let longest = pixels.width().max(pixels.height());
     if longest <= limit {
         return Some(pixels);
@@ -129,6 +142,20 @@ mod tests {
                 .iter()
                 .all(|p| (p.r, p.g, p.b) == (150, 0, 0))
         );
+    }
+
+    #[test]
+    fn transparent_images_are_accepted() {
+        const PNG: &[u8] = &[
+            0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48,
+            0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00,
+            0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78,
+            0x9c, 0x63, 0x38, 0x91, 0x62, 0xf4, 0x1f, 0x00, 0x05, 0xb4, 0x02, 0x5e, 0x1f, 0x3a,
+            0xfb, 0xcb, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+        ];
+        let pixels = opaque(PNG).unwrap();
+        let pixel = pixels.as_slice()[0];
+        assert_eq!((pixel.r, pixel.g, pixel.b), (200, 100, 50));
     }
 
     #[test]

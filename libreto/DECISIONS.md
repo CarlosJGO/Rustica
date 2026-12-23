@@ -118,3 +118,27 @@
 **Alternativas consideradas:** releer todas las carpetas en cada inicio.
 
 **Consecuencias:** el segundo se guarda cada 10 s, al pausar, al cambiar y al cerrar. Si una carpeta no está disponible (disco desconectado), sus canciones se conservan.
+
+### ADR-010 — MPRIS y bandeja en una sola conexión, solo con zbus
+
+**Fecha:** 2026-12-23
+
+**Decisión:** implementar MPRIS, el icono de la bandeja y su menú directamente con zbus, en un hilo propio.
+
+**Motivo:** no añade bibliotecas. El hilo duerme hasta que algo cambia y entonces emite una sola señal con lo que cambió, así Jugoo no tiene que estar preguntando.
+
+**Alternativas consideradas:** la bandeja incluida en Slint (trae la biblioteca ksni y otro runtime asíncrono), la biblioteca mpris-server.
+
+**Consecuencias:** la posición no se anuncia de forma continua, como manda MPRIS: se lee cuando se pide y se avisa con `Seeked` en los saltos. El porcentaje es `Position / mpris:length`. `LoopStatus` es `Track` con repetición infinita y `None` en los demás casos.
+
+### ADR-011 — Una sola copia, viva en segundo plano
+
+**Fecha:** 2026-12-23
+
+**Decisión:** cerrar la ventana la oculta. Se sale con "Salir" en la bandeja o con `Quit` de MPRIS. Abrir Rustica otra vez muestra la copia que ya está en marcha.
+
+**Motivo:** MPRIS debe seguir disponible sin ventana, y dos copias sonarían a la vez.
+
+**Alternativas consideradas:** cerrar el programa con la ventana.
+
+**Consecuencias:** si no hay D-Bus, cerrar la ventana sí cierra el programa, para no dejarlo sin forma de salir.

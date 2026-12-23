@@ -14,6 +14,7 @@ use slint::{ComponentHandle, Image, SharedString, Timer, TimerMode, VecModel, We
 use crate::{
     AppWindow, PlayOrder, Player, Row, Song as Card, SortBy,
     audio::{Engine, State, Voice},
+    bus::{Action, Bus, Clock, Playback, Playing, Status},
     config::{Config, Paths, Sort},
     cover::{self, Pixels, Request},
     library::{self, Library, Session, Song},
@@ -29,10 +30,15 @@ const SAVE_EVERY: u32 = 50;
 const RELEASE_AFTER: Duration = Duration::from_secs(10);
 const WALLPAPER_LIMIT: u32 = 1920;
 
-type Shared = Rc<RefCell<Controller>>;
+pub type Shared = Rc<RefCell<Controller>>;
+
+thread_local! {
+    static ACTIVE: RefCell<std::rc::Weak<RefCell<Controller>>> = const { RefCell::new(std::rc::Weak::new()) };
+}
 
 pub struct Controller {
     app: Weak<AppWindow>,
+    bus: Bus,
     paths: Paths,
     config: Config,
     library: Library,
@@ -49,6 +55,8 @@ pub struct Controller {
     leaving: Option<Arc<Voice>>,
     leaving_duration: u32,
     playing: bool,
+    stopped: bool,
+    jumps: u32,
     position: u32,
     plays: u8,
     failures: usize,
@@ -59,7 +67,16 @@ pub struct Controller {
     save_config: Timer,
 }
 
-pub fn connect(app: &AppWindow) -> Result<Shared, Box<dyn std::error::Error>> {
+pub fn dispatch(action: Action) {
+    let _ = slint::invoke_from_event_loop(move || {
+        let active = ACTIVE.with_borrow(std::rc::Weak::upgrade);
+        if let Some(controller) = active {
+            controller.borrow_mut().perform(action);
+        }
+    });
+}
+
+pub fn connect(app: &AppWindow, bus: Bus) -> Result<Shared, Box<dyn std::error::Error>> {
     let paths = Paths::prepare()?;
     let config = Config::load(&paths.config);
     let library = Library::open(&paths.database)?;
@@ -80,6 +97,7 @@ pub fn connect(app: &AppWindow) -> Result<Shared, Box<dyn std::error::Error>> {
 
     let mut controller = Controller {
         app: app.as_weak(),
+        bus,
         engine: Engine::new(config.volume),
         paths,
         config,
@@ -96,6 +114,8 @@ pub fn connect(app: &AppWindow) -> Result<Shared, Box<dyn std::error::Error>> {
         leaving: None,
         leaving_duration: 0,
         playing: false,
+        stopped: false,
+        jumps: 0,
         position: 0,
         plays: 0,
         failures: 0,
@@ -108,6 +128,7 @@ pub fn connect(app: &AppWindow) -> Result<Shared, Box<dyn std::error::Error>> {
     controller.restore();
     let shared = Rc::new(RefCell::new(controller));
     bind(app, &shared);
+    ACTIVE.set(Rc::downgrade(&shared));
     Ok(shared)
 }
 
@@ -128,7 +149,8 @@ fn bind(app: &AppWindow, shared: &Shared) {
     on!(on_next, |it| it.next());
     on!(on_previous, |it| it.previous());
     on!(on_seek, |it, progress: f32| it.seek_to(progress));
-    on!(on_seek_by, |it, seconds: i32| it.seek_by(seconds));
+    on!(on_seek_by, |it, seconds: i32| it
+        .seek_by(i64::from(seconds) * 1000));
     on!(on_set_volume, |it, volume: f32| it.set_volume(volume));
     on!(on_cycle_order, |it| it.cycle_order());
     on!(on_cycle_repeats, |it| it.cycle_repeats());
@@ -208,7 +230,85 @@ impl Controller {
             self.show_progress();
         }
         self.show_upcoming();
+        self.bus.set_clock(Clock::Still(self.position));
+        self.announce();
         self.rescan();
+    }
+
+    fn announce(&self) {
+        let playback = if self.playing {
+            Playback::Playing
+        } else if self.stopped || self.current.is_none() {
+            Playback::Stopped
+        } else {
+            Playback::Paused
+        };
+        let song = self.current.as_ref().map(|song| Playing {
+            id: song.id,
+            path: song.path.clone(),
+            cover: song.cover.as_ref().map(|name| self.paths.covers.join(name)),
+            title: song.title.to_string(),
+            artist: song.artist.to_string(),
+            duration: song.duration,
+        });
+        self.bus.publish(Status {
+            playback,
+            song,
+            volume: self.config.volume,
+            repeat: self.config.repeats == 0,
+            shuffle: self.config.shuffle,
+            ready: !self.songs.is_empty(),
+            jumps: self.jumps,
+        });
+    }
+
+    fn perform(&mut self, action: Action) {
+        match action {
+            Action::Play if !self.playing => self.toggle(),
+            Action::Pause if self.playing => self.toggle(),
+            Action::Play | Action::Pause => {}
+            Action::Toggle => self.toggle(),
+            Action::Stop => self.stop(),
+            Action::Next => self.next(),
+            Action::Previous => self.previous(),
+            Action::SeekBy(milliseconds) => self.seek_by(milliseconds),
+            Action::SeekTo(target) => self.seek(target),
+            Action::Volume(volume) => self.set_volume(volume),
+            Action::Repeat(repeat) => {
+                if repeat != (self.config.repeats == 0) {
+                    self.config.repeats = u8::from(!repeat);
+                    self.options_changed();
+                }
+            }
+            Action::Shuffle(shuffle) => {
+                if shuffle != self.config.shuffle {
+                    self.cycle_order();
+                }
+            }
+            Action::Show => self.show_window(),
+            Action::Quit => {
+                let _ = slint::quit_event_loop();
+            }
+        }
+    }
+
+    fn show_window(&self) {
+        let Some(app) = self.app.upgrade() else {
+            return;
+        };
+        self.show_progress();
+        if let Err(error) = app.show() {
+            eprintln!("rustica: no se pudo mostrar la ventana: {error}");
+        }
+    }
+
+    fn stop(&mut self) {
+        if self.playing {
+            self.toggle();
+        }
+        self.seek(0);
+        self.stopped = true;
+        self.announce();
     }
 
     fn with<T>(&self, action: impl FnOnce(&Player) -> T) -> Option<T> {
@@ -248,6 +348,7 @@ impl Controller {
             self.current = Some(song.clone());
         }
         self.show_upcoming();
+        self.announce();
     }
 
     fn show_list(&self) {
@@ -377,9 +478,16 @@ impl Controller {
                 self.leaving = Some(voice);
             }
         }
-        self.voice = Some(self.engine.play(&song.path, position, fade));
+        let voice = self.engine.play(&song.path, position, fade);
+        self.bus.set_clock(Clock::Live(voice.clone()));
+        self.voice = Some(voice);
+        let same = self.current.as_ref().is_some_and(|old| old.id == song.id);
+        if same && (self.playing || transition) {
+            self.jumps += 1;
+        }
         self.position = position;
         self.playing = true;
+        self.stopped = false;
         if transition {
             self.deck = !self.deck;
             self.with(|player| player.set_fade(fade.into()));
@@ -389,6 +497,7 @@ impl Controller {
         self.ticks = 0;
         self.show_progress();
         self.show_playing();
+        self.announce();
         self.clock.restart();
     }
 
@@ -444,7 +553,9 @@ impl Controller {
                 voice.resume(PAUSE);
                 self.release.stop();
                 self.playing = true;
+                self.stopped = false;
                 self.show_playing();
+                self.announce();
                 self.clock.restart();
             }
             _ => {
@@ -464,6 +575,7 @@ impl Controller {
         self.release.restart();
         self.show_progress();
         self.show_playing();
+        self.announce();
         self.save();
     }
 
@@ -471,6 +583,7 @@ impl Controller {
         if let Some(voice) = self.voice.take() {
             self.position = voice.position();
             voice.stop(0);
+            self.bus.set_clock(Clock::Still(self.position));
         }
         self.leaving = None;
         self.engine.release();
@@ -483,11 +596,12 @@ impl Controller {
         }
     }
 
-    fn seek_by(&mut self, seconds: i32) {
+    fn seek_by(&mut self, milliseconds: i64) {
         if let Some(voice) = &self.voice {
             self.position = voice.position();
         }
-        self.seek(self.position.saturating_add_signed(seconds * 1000));
+        let target = i64::from(self.position).saturating_add(milliseconds);
+        self.seek(u32::try_from(target.max(0)).unwrap_or(u32::MAX));
     }
 
     fn seek(&mut self, target: u32) {
@@ -502,7 +616,10 @@ impl Controller {
                 voice.stop(0);
             }
             self.position = target;
+            self.jumps += 1;
+            self.bus.set_clock(Clock::Still(target));
             self.show_progress();
+            self.announce();
             self.save();
         }
     }
@@ -524,7 +641,13 @@ impl Controller {
             self.leaving = None;
         }
         let duration = song.duration;
-        self.show_progress();
+        if self
+            .app
+            .upgrade()
+            .is_some_and(|app| app.window().is_visible())
+        {
+            self.show_progress();
+        }
         match state {
             State::NoDevice => {
                 self.voice = None;
@@ -602,6 +725,7 @@ impl Controller {
 
     fn options_changed(&self) {
         self.show_options();
+        self.announce();
         self.save_config.restart();
     }
 

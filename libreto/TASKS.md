@@ -42,12 +42,13 @@
 - [x] agregarle la logica al boton de repeticiones de canciones
 
 # Fase 3 - MPRIS
-- [ ] Exponer MPRIS de forma optima sabiendo que jugoo no debe estar pendiente ya que mediante esto se manda una notificacion al sistema por un cambio:
-    - [ ] pausa
-    - [ ] despausa
-    - [ ] Siguiente
-    - [ ] Anterior
-    - [ ] Subir volumen
-    - [ ] bajar volumen
-    - [ ] porcentaje de progreso de la cancion actual.
-    - [ ] Portada 
+- [x] Exponer MPRIS de forma optima sabiendo que jugoo no debe estar pendiente ya que mediante esto se manda una notificacion al sistema por un cambio:
+    - [x] pausa
+    - [x] despausa
+    - [x] Siguiente
+    - [x] Anterior
+    - [x] Subir volumen
+    - [x] bajar volumen
+    - [x] porcentaje de progreso de la cancion actual.
+    - [x] Portada 
+- [x] icono en la bandeja del sistema con la opcion de salir, que cierra el programa por completo.

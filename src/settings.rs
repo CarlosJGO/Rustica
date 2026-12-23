@@ -10,18 +10,20 @@ use slint::{
     CloseRequestResponse, ComponentHandle, ModelRc, PlatformError, SharedString, Timer, VecModel,
 };
 
-use crate::{AppWindow, Player, SettingsWindow, config, player::Controller};
+use crate::{AppWindow, Player, SettingsWindow, config, player::Shared};
 
 type Slot = Rc<RefCell<Option<SettingsWindow>>>;
-type Shared = Rc<RefCell<Controller>>;
 
-pub fn connect(app: &AppWindow, controller: &Shared) {
+pub fn connect(app: &AppWindow, controller: &Shared, background: bool) {
     let slot = Slot::default();
 
     app.window().on_close_requested({
         let slot = slot.clone();
         move || {
             close(&slot);
+            if !background {
+                let _ = slint::quit_event_loop();
+            }
             CloseRequestResponse::HideWindow
         }
     });

@@ -74,7 +74,7 @@ impl Voice {
 
     fn change(&self, state: State, fade: u32) {
         self.fade.store(fade, Relaxed);
-        let _ = self.state.fetch_update(Relaxed, Relaxed, |old| {
+        let _ = self.state.try_update(Relaxed, Relaxed, |old| {
             (old < State::Ended as u8 && old != State::Stopping as u8).then_some(state as u8)
         });
     }
