@@ -1,0 +1,12 @@
+# comprobacion        arch               debian              fedora
+cmd:gcc               gcc                gcc                 gcc
+cmd:pkg-config        pkgconf            pkg-config          pkgconf-pkg-config
+cmd:curl              curl               curl                curl
+cmd:git               git                git                 git
+lib:alsa              alsa-lib           libasound2-dev      alsa-lib-devel
+lib:sqlite3           sqlite             libsqlite3-dev      sqlite-devel
+lib:fontconfig        fontconfig         libfontconfig1-dev  fontconfig-devel
+lib:wayland-client    wayland            libwayland-dev      wayland-devel
+lib:xkbcommon         libxkbcommon       libxkbcommon-dev    libxkbcommon-devel
+lib:dbus-1            dbus               libdbus-1-dev       dbus-devel
+font:LiberationSans   ttf-liberation     fonts-liberation    liberation-sans-fonts

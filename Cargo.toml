@@ -1,0 +1,33 @@
+[package]
+name = "rustica"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit-wayland", "renderer-software", "renderer-femtovg"] }
+rodio = { version = "0.23", default-features = false, features = ["playback", "symphonia-mp3", "symphonia-flac", "symphonia-ogg", "symphonia-vorbis", "symphonia-wav", "symphonia-pcm", "symphonia-aac", "symphonia-isomp4"] }
+lofty = "0.26"
+rusqlite = "0.44"
+zbus = { version = "6.8", default-features = false, features = ["service", "tokio"] }
+tokio = { version = "1.55", features = ["rt", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+
+[build-dependencies]
+slint-build = { version = "1.19", default-features = false, features = ["compat-1-18"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 1
+debug = false
+
+[profile.dev.package."*"]
+opt-level = 2
