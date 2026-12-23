@@ -2,34 +2,85 @@ import { Theme } from "theme.slint";
 import { Player, PlayOrder, SortBy } from "player.slint";
 import { OptionButton, Bar, Cover } from "widgets.slint";
 
+component FadingText {
+    in property <string> text-a;
+    in property <string> text-b;
+    in property <length> size;
+    in property <int> weight: 400;
+    in property <color> tint;
+
+    height: first.preferred-height;
+
+    first := Text {
+        width: 100%;
+        text: root.text-a;
+        color: root.tint;
+        font-size: root.size;
+        font-weight: root.weight;
+        horizontal-alignment: center;
+        overflow: elide;
+        opacity: Player.deck-b ? 0 : 1;
+        animate opacity {
+            duration: Theme.change / 2;
+            delay: Player.deck-b ? 0ms : Theme.change / 2;
+        }
+    }
+
+    Text {
+        width: 100%;
+        text: root.text-b;
+        color: root.tint;
+        font-size: root.size;
+        font-weight: root.weight;
+        horizontal-alignment: center;
+        overflow: elide;
+        opacity: Player.deck-b ? 1 : 0;
+        animate opacity {
+            duration: Theme.change / 2;
+            delay: Player.deck-b ? Theme.change / 2 : 0ms;
+        }
+    }
+}
+
 export component SongPanel inherits Rectangle {
     VerticalLayout {
         alignment: start;
 
-        Cover {
+        Rectangle {
             height: root.width;
-            source: Player.current.cover;
+
+            Cover {
+                width: 100%;
+                height: 100%;
+                source: Player.song-a.cover;
+            }
+
+            Cover {
+                width: 100%;
+                height: 100%;
+                source: Player.song-b.cover;
+                opacity: Player.deck-b ? 1 : 0;
+                animate opacity { duration: Theme.change; }
+            }
         }
 
         VerticalLayout {
             padding: Theme.gap;
             spacing: 6px;
 
-            Text {
-                text: Player.current.title;
-                color: Theme.text;
-                font-size: Theme.title-size;
-                font-weight: 700;
-                horizontal-alignment: center;
-                overflow: elide;
+            FadingText {
+                text-a: Player.song-a.title;
+                text-b: Player.song-b.title;
+                size: Theme.title-size;
+                weight: 700;
+                tint: Theme.text;
             }
 
-            Text {
-                text: Player.current.artist;
-                color: Theme.text-soft;
-                font-size: Theme.body-size;
-                horizontal-alignment: center;
-                overflow: elide;
+            FadingText {
+                text-a: Player.song-a.artist;
+                text-b: Player.song-b.artist;
+                size: Theme.body-size;
+                tint: Theme.text-soft;
             }
 
             Rectangle { height: 2px; }
@@ -88,7 +139,7 @@ export component SongPanel inherits Rectangle {
 
         Cover {
             width: 40px;
-            source: Player.upcoming.cover;
+            source: Player.upcoming.thumb;
         }
 
         VerticalLayout {

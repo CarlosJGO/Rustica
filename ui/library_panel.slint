@@ -1,12 +1,14 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Player, Song } from "player.slint";
+import { Player, Row } from "player.slint";
 import { Field } from "widgets.slint";
 
 component SongRow {
-    in property <Song> song;
+    in property <Row> song;
     in property <bool> active;
+    in property <bool> last-match;
     callback clicked <=> touch.clicked;
+    callback menu(x: length, y: length);
 
     height: 50px;
     accessible-role: list-item;
@@ -40,10 +42,35 @@ component SongRow {
         }
     }
 
-    touch := TouchArea { mouse-cursor: pointer; }
+    if root.last-match: Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.orange;
+
+        Text {
+            x: parent.width - self.width - 18px;
+            y: -self.height - 2px;
+            text: "hasta aquí coinciden";
+            color: Theme.orange;
+            font-size: 10px;
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if event.button == PointerEventButton.right && event.kind == PointerEventKind.down {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
 }
 
 export component LibraryPanel inherits Rectangle {
+    property <int> chosen;
+    property <length> menu-x;
+    property <length> menu-y;
+
     VerticalLayout {
         padding: Theme.gap;
         padding-bottom: 0;
@@ -52,16 +79,67 @@ export component LibraryPanel inherits Rectangle {
         Field {
             icon: @image-url("icons/search.svg");
             placeholder: "Buscar por nombre o artista";
-            edited(text) => { Player.search(text); }
+            edited(text) => {
+                list.content-y = 0;
+                Player.search(text);
+            }
         }
 
-        ListView {
+        if Player.searching && Player.matches == 0: Text {
+            text: "Ninguna canción coincide";
+            color: Theme.orange;
+            font-size: Theme.small-size;
+            horizontal-alignment: center;
+        }
+
+        list := ListView {
             vertical-stretch: 1;
 
             for song[index] in Player.songs: SongRow {
                 song: song;
-                active: index == Player.current-index;
-                clicked => { Player.play(index); }
+                active: song.id == Player.current-id;
+                last-match: Player.searching && index == Player.matches - 1 && Player.matches < Player.songs.length;
+                clicked => { Player.play(song.id); }
+                menu(x, y) => {
+                    root.chosen = song.id;
+                    root.menu-x = min(x - root.absolute-position.x, root.width - 218px);
+                    root.menu-y = min(y - root.absolute-position.y, root.height - 54px);
+                    options.show();
+                }
+            }
+        }
+    }
+
+    options := PopupWindow {
+        x: root.menu-x;
+        y: root.menu-y;
+        width: 210px;
+        height: 46px;
+
+        Rectangle {
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.brown;
+            background: Theme.raised;
+
+            Rectangle {
+                x: 5px;
+                y: 5px;
+                width: parent.width - 10px;
+                height: 36px;
+                border-radius: Theme.radius - 2px;
+                background: enqueue.has-hover ? Theme.brown : transparent;
+
+                Text {
+                    x: 12px;
+                    text: "Reproducir a continuación";
+                    color: Theme.text;
+                }
+
+                enqueue := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Player.enqueue(root.chosen); }
+                }
             }
         }
     }

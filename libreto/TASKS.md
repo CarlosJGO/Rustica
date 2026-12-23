@@ -30,16 +30,16 @@
         - [x] engranaje en esquina inferior izquierda para abrir una ventana de ajustes.
 
 # Fase 2 — Backend del frontend
-- [ ] el boton de engranaje saca una ventana para elegir las carpetas que se deben leer que será de donde salgan las canciones.
-- [ ] el panel izquierdo debe ser reutilizable con cada cancion y no recontruirse completo con cada cambio.
-- [ ] la portada debe hacer trancision suave con la portada de la cancion que venga a continuacion, lo mismo para el titulo y en general los datos de la cancion
-- [ ] la cancion debe hacer la transcicion suave entre canciones y pausa-despausa ya explicada en el libreto/DESIGN.md
-- [ ] hacer que la barra de progresos marque el progreso con color naranaja y con esto "<>" como el punto por el que va la cancion y que la barra refleje la trancision de la cancion haciendo aparecer otro punto al comienzo y luego ir desvaneciendo el de la cancion que ya estaba.
-- [ ] la barra de busqueda filtra la lista de canciones y la va organizando de tal forma que no la vacia si no que va colocando por encima las que van coincidiendo pero colocar un pequeño indicador (solo visual) de que "hasta este punto van las coincidencias" (el filtro es basado en nombre y artista y va apilando los coincidentes)
-- [ ] con click derecho a una cancion sale un mini menú de opciones para decirdir si esta será la cancion a continuacion y que si dando a esa opcion luego doy la misma opcion en otra cancion se vaya formando una cola interna.
-- [ ] aplicar logica de guardado de referencia de canciones y el progreso de la misma y la que estaba seleccionada, en el sentido en el que no tener que volver a cargar todas las canciones cada que se abre la app y tener un reanudado rapido teniendo la referencia a la cancion que se estaba reproduciendo y el segundo por el que iba la cancion. con las tecnologias de bases de datos.
-- [ ] agregar logica de cambio de cancion aleatoria (seria interno y no visual, tenerlo en aleatorio no debe cambiar el como se ve la lista) 
-- [ ] agregarle la logica al boton de repeticiones de canciones
+- [x] el boton de engranaje saca una ventana para elegir las carpetas que se deben leer que será de donde salgan las canciones.
+- [x] el panel izquierdo debe ser reutilizable con cada cancion y no recontruirse completo con cada cambio.
+- [x] la portada debe hacer trancision suave con la portada de la cancion que venga a continuacion, lo mismo para el titulo y en general los datos de la cancion
+- [x] la cancion debe hacer la transcicion suave entre canciones y pausa-despausa ya explicada en el libreto/DESIGN.md
+- [x] hacer que la barra de progresos marque el progreso con color naranaja y con esto "<>" como el punto por el que va la cancion y que la barra refleje la trancision de la cancion haciendo aparecer otro punto al comienzo y luego ir desvaneciendo el de la cancion que ya estaba.
+- [x] la barra de busqueda filtra la lista de canciones y la va organizando de tal forma que no la vacia si no que va colocando por encima las que van coincidiendo pero colocar un pequeño indicador (solo visual) de que "hasta este punto van las coincidencias" (el filtro es basado en nombre y artista y va apilando los coincidentes)
+- [x] con click derecho a una cancion sale un mini menú de opciones para decirdir si esta será la cancion a continuacion y que si dando a esa opcion luego doy la misma opcion en otra cancion se vaya formando una cola interna.
+- [x] aplicar logica de guardado de referencia de canciones y el progreso de la misma y la que estaba seleccionada, en el sentido en el que no tener que volver a cargar todas las canciones cada que se abre la app y tener un reanudado rapido teniendo la referencia a la cancion que se estaba reproduciendo y el segundo por el que iba la cancion. con las tecnologias de bases de datos.
+- [x] agregar logica de cambio de cancion aleatoria (seria interno y no visual, tenerlo en aleatorio no debe cambiar el como se ve la lista) 
+- [x] agregarle la logica al boton de repeticiones de canciones
 
 # Fase 3 - MPRIS
 - [ ] Exponer MPRIS de forma optima sabiendo que jugoo no debe estar pendiente ya que mediante esto se manda una notificacion al sistema por un cambio:
@@ -50,3 +50,4 @@
     - [ ] Subir volumen
     - [ ] bajar volumen
     - [ ] porcentaje de progreso de la cancion actual.
+    - [ ] Portada 

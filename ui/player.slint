@@ -1,7 +1,15 @@
+export struct Row {
+    id: int,
+    title: string,
+    artist: string,
+}
+
 export struct Song {
+    id: int,
     title: string,
     artist: string,
     cover: image,
+    thumb: image,
 }
 
 export enum PlayOrder { sequential, shuffle }
@@ -9,18 +17,25 @@ export enum PlayOrder { sequential, shuffle }
 export enum SortBy { title, artist, modified }
 
 export global Player {
-    in property <[Song]> songs;
-    in property <Song> current;
+    in property <[Row]> songs;
+    in property <int> matches;
+    in property <bool> searching;
+    in property <int> current-id: -1;
+    in property <Song> song-a;
+    in property <Song> song-b;
+    in property <float> progress-a;
+    in property <float> progress-b;
+    in property <bool> deck-b;
+    in property <duration> fade;
     in property <Song> upcoming;
-    in property <int> current-index: -1;
     in property <bool> playing;
-    in property <float> progress;
     in property <float> volume: 0.8;
     in property <PlayOrder> order: PlayOrder.sequential;
     in property <int> repeats: 1;
     in property <SortBy> sort-by: SortBy.title;
 
-    callback play(index: int);
+    callback play(id: int);
+    callback enqueue(id: int);
     callback toggle-play();
     callback next();
     callback previous();
@@ -32,4 +47,5 @@ export global Player {
     callback cycle-sort();
     callback search(query: string);
     callback open-settings();
+    callback library-changed();
 }

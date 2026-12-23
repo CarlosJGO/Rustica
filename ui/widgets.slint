@@ -241,7 +241,7 @@ export component Cover {
     in property <image> source;
 
     Rectangle {
-        background: Theme.raised;
+        background: root.source.width == 0 ? Theme.raised : transparent;
 
         if root.source.width == 0: Image {
             source: @image-url("icons/note.svg");

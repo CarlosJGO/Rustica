@@ -4,16 +4,20 @@ import { Field, IconButton, TextButton } from "widgets.slint";
 
 export component SettingsWindow inherits Window {
     in property <[string]> folders;
+    in property <[string]> entries;
+    in property <string> place;
     in-out property <string> wallpaper-path;
     in property <string> message;
 
-    callback add-folder(path: string);
+    callback add-folder();
+    callback browse-into(index: int);
+    callback browse-up();
     callback remove-folder(index: int);
     callback set-wallpaper(path: string);
 
     title: "Ajustes de Rustica";
     width: 440px;
-    height: 440px;
+    height: 600px;
     background: Theme.panel;
     default-font-family: Theme.font;
     default-font-size: Theme.body-size;
@@ -29,22 +33,8 @@ export component SettingsWindow inherits Window {
             font-weight: 700;
         }
 
-        HorizontalLayout {
-            spacing: 8px;
-
-            folder := Field {
-                placeholder: "/ruta/a/tu/música";
-                accepted(text) => { root.add-folder(text); }
-            }
-
-            TextButton {
-                text: "Añadir";
-                clicked => { root.add-folder(folder.text); }
-            }
-        }
-
         Rectangle {
-            vertical-stretch: 1;
+            height: 128px;
             border-radius: Theme.radius;
             background: Theme.raised;
 
@@ -72,6 +62,84 @@ export component SettingsWindow inherits Window {
                         icon-size: 16px;
                         label: "Quitar carpeta";
                         clicked => { root.remove-folder(index); }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 40px;
+            spacing: 8px;
+
+            IconButton {
+                icon: @image-url("icons/up.svg");
+                label: "Subir una carpeta";
+                clicked => {
+                    entries.content-y = 0;
+                    root.browse-up();
+                }
+            }
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.place;
+                color: Theme.text-soft;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            VerticalLayout {
+                alignment: center;
+                TextButton {
+                    text: "Añadir esta";
+                    clicked => { root.add-folder(); }
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            border-radius: Theme.radius;
+            background: Theme.raised;
+
+            if root.entries.length == 0: Text {
+                text: "No hay más carpetas aquí dentro";
+                color: Theme.text-soft;
+            }
+
+            entries := ListView {
+                for name[index] in root.entries: Rectangle {
+                    height: 34px;
+                    border-radius: Theme.radius;
+                    background: enter.has-hover ? Theme.hover : transparent;
+
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 14px;
+                        spacing: 10px;
+
+                        Image {
+                            source: @image-url("icons/folder.svg");
+                            width: 16px;
+                            colorize: Theme.orange;
+                            accessible-role: none;
+                        }
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: name;
+                            color: Theme.text;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    enter := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            entries.content-y = 0;
+                            root.browse-into(index);
+                        }
                     }
                 }
             }

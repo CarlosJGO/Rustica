@@ -70,3 +70,51 @@
 **Alternativas consideradas:** usar siempre `--release`; quitar LTO.
 
 **Consecuencias:** la carpeta `target` ocupa más porque guarda los dos perfiles.
+
+### ADR-006 — Cada salto es una voz nueva con su propio volumen
+
+**Fecha:** 2026-12-23
+
+**Decisión:** reproducir, saltar, reanudar y cambiar de canción abren una "voz" nueva y apagan la anterior. El volumen sube o baja muestra a muestra dentro del audio.
+
+**Motivo:** un solo mecanismo cubre el cruce entre canciones, la pausa suave y los saltos sin chasquidos.
+
+**Alternativas consideradas:** el reproductor de Rodio cambiando el volumen con un temporizador (más despertares de CPU y escalones audibles).
+
+**Consecuencias:** tiempos en `src/player.rs`: cruce automático 4 s, cambio manual 0,9 s, pausa 0,35 s. En canciones cortas el cruce dura como mucho un cuarto de la canción. A los 10 s en pausa se cierra la salida de audio para no gastar CPU.
+
+### ADR-007 — Dos capas fijas en lugar de reconstruir el panel
+
+**Fecha:** 2026-12-23
+
+**Decisión:** el panel izquierdo y la barra de progreso tienen dos capas (A y B) que se alternan en cada canción.
+
+**Motivo:** nada se reconstruye al cambiar de canción y la entrante y la saliente se pueden ver a la vez durante el cruce.
+
+**Alternativas consideradas:** crear los elementos de nuevo en cada cambio.
+
+**Consecuencias:** quien cambie la canción escribe en la capa oculta y luego invierte `deck-b`.
+
+### ADR-008 — Explorador de carpetas propio
+
+**Fecha:** 2026-12-23
+
+**Decisión:** las carpetas se eligen dentro de la ventana de ajustes.
+
+**Motivo:** abre al instante, mantiene la coherencia visual y no arranca el diálogo de GTK.
+
+**Alternativas consideradas:** diálogo del sistema por xdg-desktop-portal.
+
+**Consecuencias:** no muestra carpetas ocultas. Solo lee la carpeta que se está viendo.
+
+### ADR-009 — Qué se guarda y dónde
+
+**Fecha:** 2026-12-23
+
+**Decisión:** TOML para carpetas, fondo, volumen, modo, repeticiones y orden. SQLite para canciones, canción actual, segundo y cola.
+
+**Motivo:** al abrir se muestra la biblioteca guardada y después se revisan las carpetas en segundo plano, leyendo solo los archivos nuevos o modificados.
+
+**Alternativas consideradas:** releer todas las carpetas en cada inicio.
+
+**Consecuencias:** el segundo se guarda cada 10 s, al pausar, al cambiar y al cerrar. Si una carpeta no está disponible (disco desconectado), sus canciones se conservan.
