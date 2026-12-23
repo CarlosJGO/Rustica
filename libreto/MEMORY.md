@@ -38,6 +38,7 @@ Nada a medias.
 <!-- Guarda información relevante que no encaje mejor en PRD, Architecture, Rules, Tasks o Decisions. -->
 - Equipo principal: Celeron N4020, 2 núcleos, 1366x768, Hyprland con configuración en Lua.
 - `cargo build` tarda segundos; `cargo build --release` tarda varios minutos. Usar el segundo solo al cerrar una fase.
+- Repositorio público: `github.com/CarlosJGO/Rustica`. El instalador de Jugoo (grupo música) lo clona y ejecuta `instalar-dependencias.sh --si` e `instalar.sh`.
 - `instalar.sh` compila y copia el programa, el icono y la entrada del menú a `~/.local`. Hay que repetirlo tras cada cambio: el menú y Jugoo abren esa copia, no la de `target`.
 - Jugoo (`shell/servicios/multimedia/media.py`) reconoce a Rustica por su nombre MPRIS, la abre con `rustica.desktop` y la cierra con `pkill -x rustica` tras 60 s en pausa si se ha controlado desde Jugoo. No cambiar esos nombres.
 - `cargo test` cubre audio, orden, biblioteca, configuración y portadas.

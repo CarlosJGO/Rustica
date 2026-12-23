@@ -16,6 +16,13 @@ else
     exit 1
 fi
 
+if [[ ${1:-} == --si ]]; then
+    case $columna in
+        2) instalar+=(--noconfirm) ;;
+        *) instalar+=(-y) ;;
+    esac
+fi
+
 presente() {
     case "$1" in
         cmd:*) command -v "${1#cmd:}" >/dev/null ;;
