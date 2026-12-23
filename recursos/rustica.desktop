@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Rustica
+GenericName=Reproductor de música
+Comment=Reproductor de música rápido y ligero
+Exec=rustica
+Icon=rustica
+Terminal=false
+StartupNotify=false
+StartupWMClass=rustica
+Categories=AudioVideo;Audio;Player;
+Keywords=música;canciones;reproductor;mp3;
