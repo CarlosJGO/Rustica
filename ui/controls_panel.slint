@@ -1,0 +1,124 @@
+import { Theme } from "theme.slint";
+import { Player } from "player.slint";
+import { IconButton, Bar } from "widgets.slint";
+
+component PlayButton {
+    callback clicked <=> touch.clicked;
+
+    width: 52px;
+    height: 52px;
+    accessible-role: button;
+    accessible-label: Player.playing ? "Pausar" : "Reproducir";
+    accessible-action-default => { touch.clicked(); }
+
+    Rectangle {
+        border-radius: self.width / 2;
+        background: touch.has-hover ? Theme.orange.brighter(20%) : Theme.orange;
+        animate background { duration: Theme.quick; }
+    }
+
+    Image {
+        source: @image-url("icons/play.svg");
+        width: Player.playing ? 12px : 28px;
+        height: self.width;
+        opacity: Player.playing ? 0 : 1;
+        colorize: Theme.base;
+        accessible-role: none;
+        animate width, opacity { duration: Theme.smooth; easing: ease-in-out; }
+    }
+
+    Image {
+        source: @image-url("icons/pause.svg");
+        width: Player.playing ? 28px : 12px;
+        height: self.width;
+        opacity: Player.playing ? 1 : 0;
+        colorize: Theme.base;
+        accessible-role: none;
+        animate width, opacity { duration: Theme.smooth; easing: ease-in-out; }
+    }
+
+    touch := TouchArea { mouse-cursor: pointer; }
+}
+
+component JumpButton inherits IconButton {
+    icon-size: 26px;
+
+    Text {
+        text: "5";
+        color: Theme.text;
+        font-size: 10px;
+        font-weight: 700;
+        accessible-role: none;
+    }
+}
+
+export component ControlsPanel inherits Rectangle {
+    height: 112px;
+
+    Bar {
+        x: 20px;
+        y: 12px;
+        width: root.width - 40px;
+        label: "Progreso";
+        value: Player.progress;
+        released(value) => { Player.seek(value); }
+    }
+
+    HorizontalLayout {
+        x: (root.width - self.width) / 2;
+        y: 42px;
+        width: self.preferred-width;
+        height: 52px;
+        spacing: 10px;
+
+        VerticalLayout {
+            alignment: center;
+            JumpButton {
+                icon: @image-url("icons/rewind.svg");
+                label: "Retroceder 5 segundos";
+                clicked => { Player.seek-by(-5); }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: @image-url("icons/previous.svg");
+                label: "Anterior";
+                clicked => { Player.previous(); }
+            }
+        }
+
+        PlayButton {
+            clicked => { Player.toggle-play(); }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: @image-url("icons/next.svg");
+                label: "Siguiente";
+                clicked => { Player.next(); }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            JumpButton {
+                icon: @image-url("icons/forward.svg");
+                label: "Adelantar 5 segundos";
+                clicked => { Player.seek-by(5); }
+            }
+        }
+    }
+
+    IconButton {
+        x: 10px;
+        y: root.height - self.height - 10px;
+        width: 40px;
+        height: 40px;
+        icon: @image-url("icons/settings.svg");
+        label: "Ajustes";
+        clicked => { Player.open-settings(); }
+    }
+}

@@ -7,27 +7,27 @@
 
 ## Fase 1 — Frontend
 <!-- Define una etapa de trabajo y cambia su estado cuando corresponda: Pendiente, En progreso o Hecho. -->
-- [ ] crear el panel derecho,  el panel izquierdo y un panel inferior (el derecho e inferior comparten el mismo espacio):
-    - [ ] en el panel izquierdo debe ir la informacion de la cancion de la cancion:
-        - [ ] parte superior la portada de la cancion que tome de punta pared izquierda a pared derecha del panel
-        - [ ] debajo el titulo de la cancion, en negrita y centrada.
-        - [ ] debajo del titulo el nombre del artista.
-        - [ ] debajo de ese 2 botones:
-            - [ ] para cambiar el orden de la musica (aleatorio o seguido)
-            - [ ] cantidad de repeticiones antes de cambiar la cancion (puede ser un numero del 1 al 3 y mas alla pues nunca cambia la cancion y pues se repite siempre)
-            - [ ] Ordenar canciones (el otro solo decide el orden de reproduccion, este el como se ve la lista) donde sus ordenes deben ser: Nombre, artista, modificacion del archivo/creacion.
-        - [ ] denajo de este el icono de sonido y la barra de sonido de la app.
-        - [ ] debajo de este y pequeño la portada y nombre y artista de la siguiente cancion que se va a reproducir.
-    - [ ] crear panel derecho:
-        - [ ] Barra de busqueda
-        - [ ] lista de canciones.
-    - [ ] crear panel inferior:
-        - [ ] barra de progreso de la cancion actual de punta a punta dejando margenes a derecha e izquierda.
-        - [ ] centrados:
-            - [ ] boton para pausar y despausar la cancion (que transicione suave entre un icono el otro con el toque)
-            - [ ] Boton a derecha y boton a izquierda para pasar la cancion a la anterior o a la siguiente.
-            - [ ] Botones a la izquierda derecha de esos para saltar o retroceder 5 segundos la cancion.
-        - [ ] engranaje en esquina inferior izquierda para abrir una ventana de ajustes.
+- [x] crear el panel derecho,  el panel izquierdo y un panel inferior (el derecho e inferior comparten el mismo espacio):
+    - [x] en el panel izquierdo debe ir la informacion de la cancion de la cancion:
+        - [x] parte superior la portada de la cancion que tome de punta pared izquierda a pared derecha del panel
+        - [x] debajo el titulo de la cancion, en negrita y centrada.
+        - [x] debajo del titulo el nombre del artista.
+        - [x] debajo de ese 2 botones:
+            - [x] para cambiar el orden de la musica (aleatorio o seguido)
+            - [x] cantidad de repeticiones antes de cambiar la cancion (puede ser un numero del 1 al 3 y mas alla pues nunca cambia la cancion y pues se repite siempre)
+            - [x] Ordenar canciones (el otro solo decide el orden de reproduccion, este el como se ve la lista) donde sus ordenes deben ser: Nombre, artista, modificacion del archivo/creacion.
+        - [x] denajo de este el icono de sonido y la barra de sonido de la app.
+        - [x] debajo de este y pequeño la portada y nombre y artista de la siguiente cancion que se va a reproducir.
+    - [x] crear panel derecho:
+        - [x] Barra de busqueda
+        - [x] lista de canciones.
+    - [x] crear panel inferior:
+        - [x] barra de progreso de la cancion actual de punta a punta dejando margenes a derecha e izquierda.
+        - [x] centrados:
+            - [x] boton para pausar y despausar la cancion (que transicione suave entre un icono el otro con el toque)
+            - [x] Boton a derecha y boton a izquierda para pasar la cancion a la anterior o a la siguiente.
+            - [x] Botones a la izquierda derecha de esos para saltar o retroceder 5 segundos la cancion.
+        - [x] engranaje en esquina inferior izquierda para abrir una ventana de ajustes.
 
 # Fase 2 — Backend del frontend
 - [ ] el boton de engranaje saca una ventana para elegir las carpetas que se deben leer que será de donde salgan las canciones.

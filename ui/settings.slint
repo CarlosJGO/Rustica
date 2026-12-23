@@ -1,0 +1,110 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Field, IconButton, TextButton } from "widgets.slint";
+
+export component SettingsWindow inherits Window {
+    in property <[string]> folders;
+    in-out property <string> wallpaper-path;
+    in property <string> message;
+
+    callback add-folder(path: string);
+    callback remove-folder(index: int);
+    callback set-wallpaper(path: string);
+
+    title: "Ajustes de Rustica";
+    width: 440px;
+    height: 440px;
+    background: Theme.panel;
+    default-font-family: Theme.font;
+    default-font-size: Theme.body-size;
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: Theme.gap;
+
+        Text {
+            text: "Carpetas de música";
+            color: Theme.text;
+            font-size: Theme.title-size;
+            font-weight: 700;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+
+            folder := Field {
+                placeholder: "/ruta/a/tu/música";
+                accepted(text) => { root.add-folder(text); }
+            }
+
+            TextButton {
+                text: "Añadir";
+                clicked => { root.add-folder(folder.text); }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            border-radius: Theme.radius;
+            background: Theme.raised;
+
+            if root.folders.length == 0: Text {
+                text: "Todavía no hay carpetas";
+                color: Theme.text-soft;
+            }
+
+            ListView {
+                for path[index] in root.folders: HorizontalLayout {
+                    height: 42px;
+                    padding-left: 12px;
+                    padding-right: 14px;
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: path;
+                        color: Theme.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    IconButton {
+                        icon: @image-url("icons/close.svg");
+                        icon-size: 16px;
+                        label: "Quitar carpeta";
+                        clicked => { root.remove-folder(index); }
+                    }
+                }
+            }
+        }
+
+        Text {
+            text: "Fondo";
+            color: Theme.text;
+            font-size: Theme.title-size;
+            font-weight: 700;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+
+            wallpaper := Field {
+                placeholder: "/ruta/a/una/imagen (vacío: negro)";
+                text <=> root.wallpaper-path;
+                accepted(text) => { root.set-wallpaper(text); }
+            }
+
+            TextButton {
+                text: "Aplicar";
+                clicked => { root.set-wallpaper(wallpaper.text); }
+            }
+        }
+
+        Text {
+            height: 16px;
+            text: root.message;
+            color: Theme.orange;
+            font-size: Theme.small-size;
+            overflow: elide;
+        }
+    }
+}

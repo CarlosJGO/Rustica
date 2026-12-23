@@ -1,0 +1,262 @@
+import { Theme } from "theme.slint";
+
+export component IconButton {
+    in property <image> icon;
+    in property <string> label;
+    in property <length> icon-size: 22px;
+    in property <color> tint: Theme.text;
+    callback clicked <=> touch.clicked;
+
+    min-width: 40px;
+    min-height: 40px;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { touch.clicked(); }
+
+    Rectangle {
+        border-radius: Theme.radius;
+        background: touch.pressed ? Theme.brown : touch.has-hover ? Theme.hover : transparent;
+        animate background { duration: Theme.quick; }
+    }
+
+    Image {
+        source: root.icon;
+        width: root.icon-size;
+        height: root.icon-size;
+        colorize: touch.has-hover ? Theme.orange : root.tint;
+        accessible-role: none;
+    }
+
+    @children
+
+    touch := TouchArea { mouse-cursor: pointer; }
+}
+
+export component OptionButton {
+    in property <image> icon;
+    in property <string> label;
+    callback clicked <=> touch.clicked;
+
+    height: 48px;
+    horizontal-stretch: 1;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { touch.clicked(); }
+
+    Rectangle {
+        border-radius: Theme.radius;
+        background: touch.pressed ? Theme.brown : touch.has-hover ? Theme.hover : transparent;
+        animate background { duration: Theme.quick; }
+    }
+
+    Image {
+        y: 6px;
+        source: root.icon;
+        width: 20px;
+        height: 20px;
+        colorize: Theme.orange;
+        accessible-role: none;
+    }
+
+    Text {
+        y: 29px;
+        width: 100%;
+        text: root.label;
+        color: Theme.text;
+        font-size: Theme.small-size;
+        horizontal-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+
+    touch := TouchArea { mouse-cursor: pointer; }
+}
+
+export component TextButton {
+    in property <string> text;
+    callback clicked <=> touch.clicked;
+
+    height: 34px;
+    min-width: label.preferred-width + 24px;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { touch.clicked(); }
+
+    Rectangle {
+        border-radius: Theme.radius;
+        background: touch.has-hover ? Theme.orange : Theme.brown;
+        animate background { duration: Theme.quick; }
+    }
+
+    label := Text {
+        text: root.text;
+        color: touch.has-hover ? Theme.base : Theme.text;
+        accessible-role: none;
+    }
+
+    touch := TouchArea { mouse-cursor: pointer; }
+}
+
+export component Bar {
+    in property <float> value;
+    in property <string> label;
+    callback dragged(value: float);
+    callback released(value: float);
+
+    property <float> held;
+    property <float> shown: clamp(touch.pressed ? root.held : root.value, 0, 1);
+
+    function at-pointer() -> float {
+        return clamp(touch.mouse-x / root.width, 0, 1);
+    }
+
+    height: 18px;
+    min-width: 60px;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.shown;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 1;
+
+    Rectangle {
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.brown;
+
+        Rectangle {
+            x: 0;
+            width: parent.width * root.shown;
+            border-radius: 2px;
+            background: Theme.orange;
+        }
+    }
+
+    Rectangle {
+        x: (root.width - self.width) * root.shown;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: Theme.text;
+        opacity: touch.has-hover || touch.pressed ? 1 : 0;
+        animate opacity { duration: Theme.quick; }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                root.held = root.at-pointer();
+                root.dragged(root.held);
+            } else if event.button == PointerEventButton.left && event.kind == PointerEventKind.up {
+                root.released(root.held);
+            }
+        }
+        moved => {
+            root.held = root.at-pointer();
+            root.dragged(root.held);
+        }
+    }
+}
+
+export component Field {
+    in property <string> placeholder;
+    in property <image> icon;
+    in-out property <string> text <=> input.text;
+    callback edited(text: string);
+    callback accepted(text: string);
+
+    height: 36px;
+    horizontal-stretch: 1;
+    forward-focus: input;
+
+    Rectangle {
+        border-radius: Theme.radius;
+        border-width: 1px;
+        border-color: input.has-focus ? Theme.orange : Theme.brown;
+        background: Theme.raised;
+        animate border-color { duration: Theme.quick; }
+    }
+
+    TouchArea {
+        mouse-cursor: MouseCursor.text;
+        clicked => { input.focus(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+
+        if root.icon.width > 0: Image {
+            source: root.icon;
+            width: 16px;
+            colorize: Theme.orange;
+            accessible-role: none;
+        }
+
+        Rectangle {
+            clip: true;
+
+            Text {
+                x: 0;
+                width: 100%;
+                height: 100%;
+                visible: input.text == "";
+                text: root.placeholder;
+                color: Theme.text-soft;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+            }
+
+            input := TextInput {
+                x: min(0px, parent.width - self.cursor-x);
+                property <length> cursor-x;
+                width: max(parent.width, self.preferred-width + 2px);
+                height: 100%;
+                color: Theme.text;
+                selection-background-color: Theme.brown;
+                selection-foreground-color: Theme.text;
+                vertical-alignment: center;
+                single-line: true;
+                accessible-label: root.placeholder;
+                cursor-position-changed(position) => { self.cursor-x = position.x; }
+                edited => { root.edited(self.text); }
+                accepted => { root.accepted(self.text); }
+                key-pressed(event) => {
+                    if event.text == Key.Escape {
+                        self.text = "";
+                        root.edited("");
+                        self.clear-focus();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+    }
+}
+
+export component Cover {
+    in property <image> source;
+
+    Rectangle {
+        background: Theme.raised;
+
+        if root.source.width == 0: Image {
+            source: @image-url("icons/note.svg");
+            width: parent.width * 0.4;
+            height: self.width;
+            colorize: Theme.brown;
+            accessible-role: none;
+        }
+
+        if root.source.width > 0: Image {
+            width: 100%;
+            height: 100%;
+            source: root.source;
+            image-fit: cover;
+            accessible-role: none;
+        }
+    }
+}

@@ -43,3 +43,30 @@
 **Alternativas consideradas:** instalar `ttf-ms-fonts` (AUR), incrustar una fuente en el binario.
 
 **Consecuencias:** Liberation Sans tiene las mismas medidas que Arial. Si se instala Arial, se cambia en una línea.
+
+### ADR-004 — Dibujar la interfaz por software, sin OpenGL
+
+**Fecha:** 2026-12-23
+
+**Decisión:** usar solo el renderizador por software de Slint.
+
+**Motivo:** medido en el Celeron N4020, dos veces cada uno y con otra compilación en marcha:
+- Software: la ventana abre en 0,33 s y 0,67 s, con 51 MB de RAM.
+- OpenGL (femtovg): abre en 1,26 s y 1,16 s, con 121 MB de RAM.
+- En reposo los dos gastan 0 % de CPU.
+
+**Alternativas consideradas:** femtovg (OpenGL).
+
+**Consecuencias:** las animaciones las paga la CPU, así que conviene que muevan zonas pequeñas de la ventana.
+
+### ADR-005 — Dos perfiles de compilación
+
+**Fecha:** 2026-12-23
+
+**Decisión:** `cargo build` para el día a día y `cargo build --release` solo para la versión que se usa.
+
+**Motivo:** la versión final usa LTO y en este equipo tarda varios minutos en cada cambio. El perfil de desarrollo reutiliza las bibliotecas ya optimizadas.
+
+**Alternativas consideradas:** usar siempre `--release`; quitar LTO.
+
+**Consecuencias:** la carpeta `target` ocupa más porque guarda los dos perfiles.

@@ -1,0 +1,35 @@
+export struct Song {
+    title: string,
+    artist: string,
+    cover: image,
+}
+
+export enum PlayOrder { sequential, shuffle }
+
+export enum SortBy { title, artist, modified }
+
+export global Player {
+    in property <[Song]> songs;
+    in property <Song> current;
+    in property <Song> upcoming;
+    in property <int> current-index: -1;
+    in property <bool> playing;
+    in property <float> progress;
+    in property <float> volume: 0.8;
+    in property <PlayOrder> order: PlayOrder.sequential;
+    in property <int> repeats: 1;
+    in property <SortBy> sort-by: SortBy.title;
+
+    callback play(index: int);
+    callback toggle-play();
+    callback next();
+    callback previous();
+    callback seek(progress: float);
+    callback seek-by(seconds: int);
+    callback set-volume(volume: float);
+    callback cycle-order();
+    callback cycle-repeats();
+    callback cycle-sort();
+    callback search(query: string);
+    callback open-settings();
+}

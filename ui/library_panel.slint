@@ -1,0 +1,68 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Player, Song } from "player.slint";
+import { Field } from "widgets.slint";
+
+component SongRow {
+    in property <Song> song;
+    in property <bool> active;
+    callback clicked <=> touch.clicked;
+
+    height: 50px;
+    accessible-role: list-item;
+    accessible-label: root.song.title;
+
+    Rectangle {
+        border-radius: Theme.radius;
+        background: root.active ? Theme.hover : touch.has-hover ? Theme.raised : transparent;
+    }
+
+    VerticalLayout {
+        padding-left: 12px;
+        padding-right: 18px;
+        alignment: center;
+        spacing: 3px;
+
+        Text {
+            text: root.song.title;
+            color: root.active ? Theme.orange : Theme.text;
+            font-size: Theme.body-size;
+            overflow: elide;
+            accessible-role: none;
+        }
+
+        Text {
+            text: root.song.artist;
+            color: Theme.text-soft;
+            font-size: Theme.small-size;
+            overflow: elide;
+            accessible-role: none;
+        }
+    }
+
+    touch := TouchArea { mouse-cursor: pointer; }
+}
+
+export component LibraryPanel inherits Rectangle {
+    VerticalLayout {
+        padding: Theme.gap;
+        padding-bottom: 0;
+        spacing: Theme.gap;
+
+        Field {
+            icon: @image-url("icons/search.svg");
+            placeholder: "Buscar por nombre o artista";
+            edited(text) => { Player.search(text); }
+        }
+
+        ListView {
+            vertical-stretch: 1;
+
+            for song[index] in Player.songs: SongRow {
+                song: song;
+                active: index == Player.current-index;
+                clicked => { Player.play(index); }
+            }
+        }
+    }
+}

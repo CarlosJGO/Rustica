@@ -50,6 +50,6 @@ else
 fi
 
 if [[ ${1:-} != --comprobar ]]; then
-    CARGO_NET_RETRY=10 cargo fetch --locked
+    CARGO_NET_RETRY=10 cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
     echo "Listo. Compila con: cargo build --release"
 fi

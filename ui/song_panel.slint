@@ -1,0 +1,113 @@
+import { Theme } from "theme.slint";
+import { Player, PlayOrder, SortBy } from "player.slint";
+import { OptionButton, Bar, Cover } from "widgets.slint";
+
+export component SongPanel inherits Rectangle {
+    VerticalLayout {
+        alignment: start;
+
+        Cover {
+            height: root.width;
+            source: Player.current.cover;
+        }
+
+        VerticalLayout {
+            padding: Theme.gap;
+            spacing: 6px;
+
+            Text {
+                text: Player.current.title;
+                color: Theme.text;
+                font-size: Theme.title-size;
+                font-weight: 700;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+
+            Text {
+                text: Player.current.artist;
+                color: Theme.text-soft;
+                font-size: Theme.body-size;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+
+            Rectangle { height: 2px; }
+
+            HorizontalLayout {
+                spacing: 4px;
+
+                OptionButton {
+                    icon: Player.order == PlayOrder.shuffle ? @image-url("icons/shuffle.svg") : @image-url("icons/sequential.svg");
+                    label: Player.order == PlayOrder.shuffle ? "Aleatorio" : "Seguido";
+                    clicked => { Player.cycle-order(); }
+                }
+
+                OptionButton {
+                    icon: @image-url("icons/repeat.svg");
+                    label: Player.repeats == 0 ? "Siempre" : Player.repeats == 1 ? "1 vez" : Player.repeats + " veces";
+                    clicked => { Player.cycle-repeats(); }
+                }
+
+                OptionButton {
+                    icon: @image-url("icons/sort.svg");
+                    label: Player.sort-by == SortBy.title ? "Nombre" : Player.sort-by == SortBy.artist ? "Artista" : "Fecha";
+                    clicked => { Player.cycle-sort(); }
+                }
+            }
+
+            HorizontalLayout {
+                height: 30px;
+                spacing: 10px;
+
+                Image {
+                    source: Player.volume > 0 ? @image-url("icons/volume.svg") : @image-url("icons/muted.svg");
+                    width: 20px;
+                    colorize: Theme.text;
+                    accessible-role: none;
+                }
+
+                VerticalLayout {
+                    alignment: center;
+
+                    Bar {
+                        label: "Volumen";
+                        value: Player.volume;
+                        dragged(value) => { Player.set-volume(value); }
+                    }
+                }
+            }
+        }
+    }
+
+    if Player.upcoming.title != "": HorizontalLayout {
+        y: root.height - self.height;
+        height: 64px;
+        padding: Theme.gap;
+        spacing: 10px;
+
+        Cover {
+            width: 40px;
+            source: Player.upcoming.cover;
+        }
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+
+            Text {
+                text: Player.upcoming.title;
+                color: Theme.text;
+                font-size: Theme.small-size;
+                overflow: elide;
+            }
+
+            Text {
+                text: Player.upcoming.artist;
+                color: Theme.text-soft;
+                font-size: Theme.small-size;
+                overflow: elide;
+            }
+        }
+    }
+}
